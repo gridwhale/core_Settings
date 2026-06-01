@@ -1,0 +1,26 @@
+--------------------------------------------------------------------------------
+|	Settings - Groups Page
+|
+|	© 2023 GridWhale Corporation. All Rights Reserved.
+--------------------------------------------------------------------------------
+
+class GroupsPage [
+
+	constructor (userData) end
+	
+	function getControl () -> this.groupsPageCtrl
+	function getMenu () -> []
+	function onDataChanged (userData) -> null
+
+	var groupsPageCtrl
+]
+
+function GroupsPage.constructor (userData) do
+
+	this.groupsPageCtrl = UI.create("text")
+	this.groupsPageCtrl.data = "Groups Page"
+	this.groupsPageCtrl.fontSize = "100 pt"
+	this.groupsPageCtrl.background = "White"
+	this.groupsPageCtrl.align = "center middle"
+
+end

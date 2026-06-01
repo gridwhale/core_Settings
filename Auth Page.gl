@@ -1,0 +1,26 @@
+--------------------------------------------------------------------------------
+|	Settings - Auth Page
+|
+|	© 2023 GridWhale Corporation. All Rights Reserved.
+--------------------------------------------------------------------------------
+
+class AuthPage [
+
+	constructor (userData) end
+	
+	function getControl () -> this.authPageCtrl
+	function getMenu () -> []
+	function onDataChanged (userData) -> null
+
+	var authPageCtrl
+]
+
+function AuthPage.constructor (userData) do
+
+	this.authPageCtrl = UI.create("text")
+	this.authPageCtrl.data = "Auth Page"
+	this.authPageCtrl.fontSize = "100 pt"
+	this.authPageCtrl.background = "White"
+	this.authPageCtrl.align = "center middle"
+
+end

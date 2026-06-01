@@ -1,0 +1,97 @@
+class FTPConnectionClass
+	isa ConnectionDefClass
+[
+	def id:String -> "ftp"
+	def icon:String -> "/file/N94V9V7Y"
+	def name:String -> "FTP Account"
+
+	function cmdCreate () end
+	function cmdEdit (connection:GridConnectionType) end
+
+	enum ProtocolType [
+		ftps as "FTP - FTP over TLS",
+		sftp as "SFTP - SSH File Transfer Protocol",
+	]
+]
+
+function FTPConnectionClass.cmdCreate () do
+	schema CreateRecord [
+		var name:String as "Name"
+		var protocol:ProtocolType as "Protocol"
+		var domain:String as "Hostname"
+		var username:String as "Username"
+		var password:String as "Password"
+	]
+
+	var entry:CreateRecord? = UI.dialog(CreateRecord, null, [
+		title="Add FTP Account"
+	])
+	if entry do
+		User.createConnection("FTP", [
+			name=entry.name || this.name,
+			host=entry.domain,
+			port=if entry.protocol == Protocol.ftps -> 990 else -> 22,
+			protocol=if entry.protocol == Protocol.ftps -> "ftps" else -> "sftp",
+			username=entry.username,
+			password=entry.password,
+			icon=this.icon
+		])
+	end
+end
+
+function FTPConnectionClass.cmdEdit (connection:GridConnectionType) do
+
+	schema EditRecord [
+		[	id=,		type=,		label=,			format=,		ui=			],
+		-----------------------------------------------------------------------------
+		[	"id",		String,		"ID",			null,			"readOnly"	],
+		[	"name",		String,		"Name",			null,			"editable"	],
+		[	"protocol",	ProtocolType,"Protocol",	null,			"editable"	],
+		[	"icon",		String,		"Icon",			null,			"hidden",	],
+		[	"domain",	String,		"Host",			null,			"editable"	],
+		[	"username",	String,		"Username",		null,			"editable"	],
+		[	"password",	String,		"Password",		null,			"editable"	],
+	]
+
+	var curData:EditRecord = [
+		id = connection.id,
+		name = connection.name,
+		protocol = ProtocolType(connection.data.protocol),
+		domain = connection.domain,
+		icon = connection.icon,
+		username = connection.credentialsID,
+		password = "",
+	]
+
+	var newData:EditRecord? = UI.dialog(EditRecord, curData, [ title=connection.name ])
+	if !newData do
+		return false
+	end
+
+	var update = [=]
+	if newData.name != curData.name do
+		update.name = newData.name
+	end
+
+	if newData.protocol != curData.protocol do
+		update.protocol = if newData.protocol == Protocol.ftps -> "ftps" else -> "sftp"
+		update.port = if newData.protocol == Protocol.ftps -> 990 else -> 22
+	end
+
+	if !curData.icon do
+		update.icon = "/file/N94V9V7Y"
+	end
+
+	if newData.domain != curData.domain do
+		update.host = newData.domain
+	end
+
+	if newData.username != curData.username || newData.password do
+		update.username = newData.username
+		update.password = newData.password
+	end
+
+	if update do
+		User.setConnection(connection.id, update)
+	end
+end

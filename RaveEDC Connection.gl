@@ -1,0 +1,83 @@
+class RaveEDCConnectionClass
+	isa ConnectionDefClass
+[
+	def id:String -> "rave"
+	def icon:String -> "/file/N94V9V7Y"
+	def name:String -> "Rave EDC Account"
+
+	function cmdCreate () end
+	function cmdEdit (connection:GridConnectionType) end
+]
+
+function RaveEDCConnectionClass.cmdCreate () do
+	schema CreateRecord [
+		var name:String as "Name"
+		var domain:String as "Domain"
+		var username:String as "Username"
+		var password:String as "Password"
+	]
+
+	var entry:CreateRecord? = UI.dialog(CreateRecord, null, [
+		title="Add Rave EDC Account"
+	])
+	if entry do
+		User.createConnection("BasicAuth", [
+			name=entry.name || this.name,
+			icon=this.icon
+			sourceName="RaveEDC",
+			domain=entry.domain,
+			username=entry.username,
+			password=entry.password
+		])
+	end
+end
+
+function RaveEDCConnectionClass.cmdEdit (connection:GridConnectionType) do
+
+	schema EditRecord [
+		[	id=,		type=,		label=,			format=,		ui=			],
+		-----------------------------------------------------------------------------
+		[	"id",		String,		"ID",			null,			"readOnly"	],
+		[	"name",		String,		"Name",			null,			"editable"	],
+		[	"icon",		String,		"Icon",			null,			"hidden",	],
+		[	"domain",	String,		"Domain",		null,			"editable"	],
+		[	"username",	String,		"Username",		null,			"editable"	],
+		[	"password",	String,		"Password",		null,			"editable"	],
+	]
+
+	var curData:EditRecord = [
+		id = connection.id,
+		name = connection.name,
+		icon = connection.icon,
+		domain = connection.domain,
+		username = connection.credentialsID,
+		password = "",
+	]
+
+	var newData:EditRecord? = UI.dialog(EditRecord, curData, [ title=connection.name ])
+	if !newData do
+		return false
+	end
+
+	var update = [=]
+	if newData.name != curData.name do
+		update.name = newData.name
+	end
+
+	if !curData.icon do
+		update.icon = "/file/N94V9V7Y"
+	end
+
+	if newData.domain != curData.domain do
+		update.domain = newData.domain
+	end
+
+	if newData.username != curData.username || newData.password do
+		update.username = newData.username
+		update.password = newData.password
+	end
+
+	if update do
+		User.setConnection(connection.id, update)
+	end
+end

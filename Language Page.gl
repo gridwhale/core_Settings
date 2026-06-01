@@ -1,0 +1,26 @@
+--------------------------------------------------------------------------------
+|	Settings - Language Page
+|
+|	© 2023 GridWhale Corporation. All Rights Reserved.
+--------------------------------------------------------------------------------
+
+class LanguagePage [
+
+	constructor (userData) end
+	
+	function getControl () -> this.languagePageCtrl
+	function getMenu () -> []
+	function onDataChanged (userData) -> null
+
+	var languagePageCtrl
+]
+
+function LanguagePage.constructor (userData) do
+
+	this.languagePageCtrl = UI.create("text")
+	this.languagePageCtrl.data = "Language Page"
+	this.languagePageCtrl.fontSize = "100 pt"
+	this.languagePageCtrl.background = "White"
+	this.languagePageCtrl.align = "center middle"
+
+end

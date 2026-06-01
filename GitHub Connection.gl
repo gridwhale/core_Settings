@@ -1,0 +1,87 @@
+class GitHubConnectionClass
+	isa ConnectionDefClass
+[
+	def id:String -> "github"
+	def icon:String -> "/file/N94V9V7Y"
+	def name:String -> "GitHub Account"
+
+	function cmdCreate () end
+	function cmdEdit (connection:GridConnectionType) end
+]
+
+function encodeURIComponent (value):value ->
+	value.chars.map(fn(x)->
+		if 		x == "{" -> "%7B"
+		else if x == "}" -> "%7D"
+		else if x == "&" -> "%26"
+		else if x == "/" -> "%2F"
+		else if x == " " -> "%20"
+		else if x == "%" -> "%25"
+		else			 -> x
+	).joined()
+
+function GitHubConnectionClass.cmdCreate () do
+	var APP_NAME = User.getConfig().githubAppSlug
+
+	var formCtrl = FormControlType([
+		content = [
+			[	id="name",	label="Connection Name",	type=String	],
+		],
+		data = [
+			name = "GitHub"
+		]
+	])
+
+	var result = UI.dialog(formCtrl, [], [
+		title = "Add GitHub Connection"
+	])
+	if !result do
+		return false
+	end
+
+	var connection = User.createConnection("GitHub", [
+		name = result.name || "GitHub"
+	])
+
+	var state = connection.getOAuthState()
+
+	//	LATER: Use built-in encode function
+	UI.navigate("https://github.com/apps/" + APP_NAME + "/installations/new?state=" + encodeURIComponent(state))
+end
+
+function GitHubConnectionClass.cmdEdit (connection:GridConnectionType) do
+
+	schema EditRecord [
+		[	id=,		type=,		label=,			format=,		ui=			],
+		-----------------------------------------------------------------------------
+		[	"id",		String,		"ID",			null,			"readOnly"	],
+		[	"name",		String,		"Name",			null,			"editable"	],
+		[	"debug",	String,		"Debug",		null,			"readOnly"	],
+	]
+
+	var curData:EditRecord = [
+		id = connection.id,
+		name = connection.name,
+		debug = String([
+			credentialsID = connection.credentialsID,
+			data = connection.data,
+			domain = connection.domain,
+			sourceName = connection.sourceName,
+		])
+	]
+
+	var newData:EditRecord? = UI.dialog(EditRecord, curData, [ title=connection.name ])
+	if !newData do
+		return false
+	end
+
+	var update = [=]
+	if newData.name != curData.name do
+		update.name = newData.name
+	end
+
+	if update do
+		User.setConnection(connection.id, update)
+	end
+
+end

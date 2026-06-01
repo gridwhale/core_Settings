@@ -1,0 +1,49 @@
+--------------------------------------------------------------------------------
+|	Settings - Processes Page
+|
+|	© 2023 GridWhale Corporation. All Rights Reserved.
+--------------------------------------------------------------------------------
+
+class ProcessesPage [
+
+	constructor (userData) end
+	
+	function getControl () -> this.processesPageCtrl
+	function getMenu () -> []
+	function onDataChanged (userData) -> null
+
+	function processListDS.onchange () -> this.realizeList()
+	function realizeList () end
+
+	var processesPageCtrl
+	var processListCtrl
+	var processListDS
+]
+
+function ProcessesPage.constructor (userData) do
+
+	this.processListDS = Data.open("~/proc")
+
+	this.processListCtrl = UI.create("listbox")
+	this.processListCtrl.border = "wide"
+
+	this.processesPageCtrl= UI.create("layoutGrid")
+	this.processesPageCtrl.cols = 1
+	this.processesPageCtrl.rows = 1
+	this.processesPageCtrl.content = [
+		[	row=0,	col=0,		control=this.processListCtrl	],
+	]
+
+	this.realizeList()
+end
+
+function ProcessesPage.realizeList () do
+
+	this.processListCtrl.data = this.processListDS.getValue().map(fn(entry) do
+		return [
+			id=entry.id,
+			name=entry.programName,
+			icon=entry.programIcon,
+		]
+	end)
+end

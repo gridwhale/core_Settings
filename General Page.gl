@@ -1,0 +1,103 @@
+--------------------------------------------------------------------------------
+|	Settings - General Page
+|
+|	© 2023 GridWhale Corporation. All Rights Reserved.
+--------------------------------------------------------------------------------
+
+class GeneralPage [
+
+	constructor (userData) end
+	
+	function getControl () -> this.generalPageCtrl
+	function getMenu () -> []
+	function onDataChanged (userData) -> this.realize(userData)
+
+	function realize (userData) end
+
+	function themeCtrl.onchange () end
+	function fileManagerCtrl.onchange () end
+
+	var generalPageCtrl
+	var themeCtrl
+	var fileManagerCtrl
+]
+
+function GeneralPage.constructor (userData) do
+
+	var PLACEHOLDER_ID = Data.open("/Archive/Icons/Default User Icon").datasetID
+
+	var imageCtrl = UI.create("image")
+	imageCtrl.data = userData.profile.imageID || PLACEHOLDER_ID
+	imageCtrl.mode = "select"
+	
+	function imageCtrl.onchange () do
+		User.setProfile([ imageID=imageCtrl.data ])
+	end
+
+	var nameCtrl = UI.create("text")
+	nameCtrl.data = userData.name
+	nameCtrl.fontSize = "24pt"
+	nameCtrl.color = "Primary_Ink"
+	nameCtrl.align = "center"
+
+	var idCtrl = UI.create("text")
+	idCtrl.data = userData.id
+	idCtrl.align = "center"
+
+	var emailCtrl = UI.create("text")
+	emailCtrl.data = userData.profile.primaryEmail.email
+
+	var setEmailCtrl = UI.create("button")
+	setEmailCtrl.label = "Set Email"
+
+	this.themeCtrl = UI.create("dropdown", [
+		content=[
+			[	id="default",					label="Default"		],
+			[	id="stdDark",					label="Dark mode"	],
+			[	id="stdLegacy",					label="Legacy"		],
+		]
+	])
+
+	this.fileManagerCtrl = UI.create("dropdown", [
+		content=[
+			[	id="default",					label="Default"		],
+			[	id="/archive/programs/Files",	label="Files"	],
+			[	id="safeMode",					label="Safe Mode"	],
+		]
+	])
+
+	this.generalPageCtrl = UI.create("form")
+	this.generalPageCtrl.background = "Neutral_Paper"
+	this.generalPageCtrl.border = "wide"
+	this.generalPageCtrl.maxContentWidth = "720px"
+	this.generalPageCtrl.content = [
+		[	id="imageID",	label="",		control=imageCtrl,	height="256px" ],
+		[	id="name",		label="",		control=nameCtrl ],
+		[	id="id",		label="",		control=idCtrl ],
+		[	id="email",		label="",		control=emailCtrl ],
+
+//		[	label="Set Email",				control=setEmailCtrl ],
+		[	label="Theme",					control=this.themeCtrl ],
+		[	label="File Manager",			control=this.fileManagerCtrl ],
+	]
+
+	this.realize(userData)
+end
+
+function GeneralPage.realize (userData) do
+	var fileManager = userData.preferences.fileManager
+	this.fileManagerCtrl.data = fileManager
+	this.themeCtrl.data = userData.preferences.uiTheme || "default"
+end
+
+function GeneralPage.fileManagerCtrl.onchange () do
+	var preferences = userDataDS.preferences
+	preferences.fileManager = this.fileManagerCtrl.data
+	userDataDS.setPreferences(preferences)
+end
+
+function GeneralPage.themeCtrl.onchange () do
+	var preferences = userDataDS.preferences
+	preferences.uiTheme = this.themeCtrl.data
+	userDataDS.setPreferences(preferences)
+end

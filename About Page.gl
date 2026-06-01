@@ -1,0 +1,60 @@
+--------------------------------------------------------------------------------
+|	Settings - About Page
+|
+|	© 2023 GridWhale Corporation. All Rights Reserved.
+--------------------------------------------------------------------------------
+
+def ABOUT_TEXT ->
+"""
+GridWhale
+=========
+© 2023-{year} GridWhale Corporation. All Rights Reserved.
+
+[Support](mailto:support@gridwhale.com) • 
+[@gridwhale](https://x.com/gridwhale) • 
+[Report a Bug](https://ministry.kronosaur.com/program.hexm?id=355) • 
+[Terms of Service](https://multiverse.kronosaur.com/news.hexm?id=97) • 
+[Privacy Policy](https://multiverse.kronosaur.com/news.hexm?id=97)
+""".format([
+	year=DateTime().year
+])
+
+class AboutPage [
+
+	constructor (userData) end
+	
+	function getControl () -> this.layoutCtrl
+	function getMenu () -> []
+	function onDataChanged (userData) -> null
+
+	var layoutCtrl
+	var imageCtrl
+	var textCtrl
+]
+
+function AboutPage.constructor (userData) do
+
+	this.imageCtrl = UI.create("image", [
+		data="https://gridwhale.com/res/GridWhaleLogo.png",
+		width="400px"
+	])
+
+	this.textCtrl = UI.create("text", [
+		format="markdown",
+		background="Neutral_Paper",
+		border="wide",
+		align="center",
+		data=ABOUT_TEXT
+	])
+
+	this.layoutCtrl = UI.create("layoutGrid", [
+		background="Neutral_Paper",
+		cols=3,
+		rows=3,
+		colWidth=["auto", "720px", "auto"],
+		content=[
+			[	col=1,	row=0,		control=this.imageCtrl				],
+			[	col=1,	row=1,		control=this.textCtrl,	height=2	],
+		]
+	])
+end

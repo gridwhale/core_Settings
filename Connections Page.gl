@@ -1,0 +1,176 @@
+--------------------------------------------------------------------------------
+|	Settings - Connections Page
+|
+|	© 2023 GridWhale Corporation. All Rights Reserved.
+--------------------------------------------------------------------------------
+
+class ConnectionsPage [
+
+	constructor (userData) end
+	
+	function getControl () -> this.connectionsPageCtrl
+	function getMenu () end
+	function onDataChanged (userData) end
+
+	function cmdAddConnection () end
+	function cmdDeleteConnection () end
+	function cmdEditConnection () end
+
+	function cmdAddGoogle () end
+	function cmdAddStripe () end
+
+	function getData (userData) end
+
+	var connectionsPageCtrl
+	var connectionCatalog = Dictionary(dictionary of ConnectionDefClass, 
+		[
+			AWSAccessKey	= AWSAccessKeyConnectionClass(),
+			FTP				= FTPConnectionClass(),
+			OpenAI			= OpenAIConnectionClass(),
+			RaveEDC			= RaveEDCConnectionClass(),
+			SendGrid		= SendGridConnectionClass()
+		]
+	)
+]
+
+function ConnectionsPage.constructor (userData) do
+
+	if User.getConfig().githubAppSlug do
+		this.connectionCatalog.append("GitHub", GitHubConnectionClass())
+	end
+
+	this.connectionsPageCtrl = UI.create("listbox")
+	this.connectionsPageCtrl.data = this.getData(userData)
+	this.connectionsPageCtrl.border = "wide"
+	this.connectionsPageCtrl.background = "White"
+	this.connectionsPageCtrl.style = "list"
+	this.connectionsPageCtrl.itemSize = "48pt"
+
+	this.connectionsPageCtrl.onselectionchange = fn () do
+		UI.setCommands(this.getMenu())
+	end
+end
+
+function ConnectionsPage.getData (userData) do
+	return userData.accounts.map(fn(entry)->[
+		id=entry.id,
+		name=entry.name,
+		icon=entry.icon || "/file/LL27MXNQ",
+		desc=entry.id
+	])
+end
+
+function ConnectionsPage.getMenu () do
+
+	var menu = []
+	menu.append([ name="Add Connection",   		command=fn()->this.cmdAddConnection() ])
+
+	if this.connectionsPageCtrl.selection do
+		menu.append([ name="Edit Connection",   command=fn()->this.cmdEditConnection() ])
+		menu.append([ name="Delete Connection",	command=fn()->this.cmdDeleteConnection() ])
+	end
+   
+	return menu
+end
+
+function ConnectionsPage.onDataChanged (userData) do
+	var selection = this.connectionsPageCtrl.selection
+	this.connectionsPageCtrl.data = this.getData(userData)
+	this.connectionsPageCtrl.selection = selection
+
+	UI.setCommands(this.getMenu())
+end
+
+function ConnectionsPage.cmdAddConnection () do
+
+	var typeCtrl = UI.create("listbox", [
+		border="thinLine",
+		style="list",
+		itemSize="24pt"
+	])
+
+	typeCtrl.data = this.connectionCatalog.map(fn(key, entry) -> [
+		id=key,
+		title=entry.name,
+		icon=entry.icon,
+		fn command ()->entry.cmdCreate()
+	])
+
+	var connectTo = UI.dialog(typeCtrl, [ 
+		title="Add Connection",
+
+		onaction = fn (dlg, action) begin
+			if action == DialogResult.ok then
+				return typeCtrl.selectionData
+			end
+		end
+	])
+
+	if connectTo do
+		connectTo.command()
+	end
+end
+
+function ConnectionsPage.cmdDeleteConnection () do
+	if !UI.dialog("Are you sure you want to delete " + this.connectionsPageCtrl.selectionData.name + "?") do
+		return false
+	end
+
+	User.deleteAccount(this.connectionsPageCtrl.selection)
+	return true
+end
+
+function ConnectionsPage.cmdEditConnection () do
+	var connection = User.getConnection(this.connectionsPageCtrl.selection)
+	if !connection do
+		return false
+	end
+
+	//	Look for this connection type in the catalog.
+
+	var connectInfo = this.connectionCatalog[connection.sourceName || connection.type]
+	if !connectInfo do
+		UI.dialog("Connection type {name} does not have editable properties.".format([ name=connection.sourceName || connection.type ]))
+		return false
+	end
+
+	connectInfo.cmdEdit(connection)
+
+	return true
+end
+
+--------------------------------------------------------------------------------
+|	GOOGLE
+--------------------------------------------------------------------------------
+
+function ConnectionsPage.cmdAddGoogle () do
+
+	//	Create a connection
+
+	var connection = User.createConnection("Google", [
+		name="Google Account"
+	])
+
+	//	Navigate to Google Auth
+
+	var authURL = URL("https://accounts.google.com/o/oauth2/v2/auth", [
+		query=[
+			client_id="756008629621-qirp5cv5u6835bhr8nfids5915jskh17.apps.googleusercontent.com",
+			redirect_uri="https://gridwhale.com/accountGoogleAccept.hexm",
+			response_type="code",
+			scope="https://www.googleapis.com/auth/calendar",
+			access_type="offline",
+			state=connection.getOAuthState()
+		]
+	])
+
+	UI.navigate(authURL)
+end
+
+--------------------------------------------------------------------------------
+|	STRIPE
+--------------------------------------------------------------------------------
+
+function ConnectionsPage.cmdAddStripe () do
+	UI.dialog("Not Yet Implemented")
+end

@@ -1,0 +1,8 @@
+class ConnectionDefClass [
+	def id:String -> ""
+	def icon:String -> ""
+	def name:String -> ""
+
+	function cmdCreate () -> null
+	function cmdEdit (connection:GridConnectionType) -> null	
+]

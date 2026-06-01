@@ -1,0 +1,82 @@
+class AWSAccessKeyConnectionClass
+	isa ConnectionDefClass
+[
+	def id:String -> "awsAccessKey"
+	def icon:String -> "/file/N94V9V7Y"
+	def name:String -> "AWS Access Key"
+
+	function cmdCreate () end
+	function cmdEdit (connection:GridConnectionType) end
+]
+
+function AWSAccessKeyConnectionClass.cmdCreate () do
+	schema CreateRecord [
+		var name:String as "Name"
+		var accessKeyID:String as "Access Key ID"
+		var secretAccessKey:String as "Secret Key"
+		var region:String as "Region"
+	]
+
+	var entry:CreateRecord? = UI.dialog(CreateRecord, null, [
+		title="Add AWS Access Key"
+	])
+	if entry do
+		User.createConnection("aws", [
+			name=entry.name || this.name,
+			icon=this.icon
+			accessKeyID=entry.accessKeyID,
+			secretAccessKey=entry.secretAccessKey,
+			region=entry.region
+		])
+	end
+end
+
+function AWSAccessKeyConnectionClass.cmdEdit (connection:GridConnectionType) do
+
+	schema EditRecord [
+		[	id=,				type=,		label=,				format=,		ui=			],
+		-----------------------------------------------------------------------------
+		[	"id",				String,		"ID",				null,			"readOnly"	],
+		[	"name",				String,		"Name",				null,			"editable"	],
+		[	"icon",				String,		"Icon",				null,			"hidden",	],
+		[	"accessKeyID",		String,		"Access Key ID",	null,			"editable"	],
+		[	"secretAccessKey",	String,		"Secret Key",		null,			"editable"	],
+		[	"region",			String,		"Region",			null,			"editable"	],
+	]
+
+	var curData:EditRecord = [
+		id = connection.id,
+		name = connection.name,
+		icon = connection.icon,
+		accessKeyID = connection.credentialsID,
+		secretAccessKey = "",
+		region = connection.domain,
+	]
+
+	var newData:EditRecord? = UI.dialog(EditRecord, curData, [ title=connection.name ])
+	if !newData do
+		return false
+	end
+
+	var update = [=]
+	if newData.name != curData.name do
+		update.name = newData.name
+	end
+
+	if !curData.icon do
+		update.icon = this.icon
+	end
+
+	if newData.region != curData.region do
+		update.region = newData.region
+	end
+
+	if newData.accessKeyID != curData.accessKeyID || newData.secretAccessKey do
+		update.accessKeyID = newData.accessKeyID
+		update.secretAccessKey = newData.secretAccessKey
+	end
+
+	if update do
+		User.setConnection(connection.id, update)
+	end
+end

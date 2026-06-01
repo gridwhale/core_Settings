@@ -1,0 +1,34 @@
+class OpenAIConnectionClass
+	isa ConnectionDefClass
+[
+	def id:String -> "openAI"
+	def icon:String -> "/file/2XB35MSB"
+	def name:String -> "OpenAI API Key"
+
+	function cmdCreate () end
+	function cmdEdit (connection:GridConnectionType) end
+]
+
+function OpenAIConnectionClass.cmdCreate () do
+	schema CreateRecord [
+		var name:String as "Name"
+		var APIKey:String as "API Key"
+	]
+
+	var entry:CreateRecord? = UI.dialog(CreateRecord, null, [
+		title="Add OpenAI API Key"
+	])
+	if entry do
+		User.createConnection("GenericAPI", [
+			name=entry.name || this.name,
+			icon=this.icon,
+			sourceName="OpenAI",
+			apiKey=entry.APIKey,
+			domains=["api.openai.com"]
+		])
+	end
+end
+
+function OpenAIConnectionClass.cmdEdit (connection:GridConnectionType) do
+	UI.dialog("Connection does not have editable properties.")
+end

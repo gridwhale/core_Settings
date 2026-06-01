@@ -1,0 +1,26 @@
+--------------------------------------------------------------------------------
+|	Settings - Terminals Page
+|
+|	© 2023 GridWhale Corporation. All Rights Reserved.
+--------------------------------------------------------------------------------
+
+class TerminalsPage [
+
+	constructor (userData) end
+	
+	function getControl () -> this.terminalsPageCtrl
+	function getMenu () -> []
+	function onDataChanged (userData) -> null
+
+	var terminalsPageCtrl
+]
+
+function TerminalsPage.constructor (userData) do
+
+	this.terminalsPageCtrl = UI.create("text")
+	this.terminalsPageCtrl.data = "Terminals Page"
+	this.terminalsPageCtrl.fontSize = "100 pt"
+	this.terminalsPageCtrl.background = "White"
+	this.terminalsPageCtrl.align = "center middle"
+
+end

@@ -1,0 +1,128 @@
+--------------------------------------------------------------------------------
+|	Settings - Billing Page
+|
+|	© 2023 GridWhale Corporation. All Rights Reserved.
+--------------------------------------------------------------------------------
+
+class BillingPage [
+
+	constructor (userData) end
+	
+	function getControl () -> this.billingPageCtrl
+	function getMenu () end
+	function onDataChanged (userData) end
+
+	function cmdAddKeyCode () end
+
+	function listCtrl.onselectionchange () end
+
+	var billingPageCtrl = UI.create("layoutGrid")
+	var accountCtrl = UI.create("text")
+	var listCtrl = UI.create("listbox")
+]
+
+function BillingPage.constructor (userData) do
+
+	this.accountCtrl.format = "markdown"
+	this.accountCtrl.pageAlign = "left"
+	this.accountCtrl.border = "wide"
+
+	var headerCtrl = UI.create("form", [
+		background="Neutral_10",
+		cols=2,
+		content=[
+			[	col=0,	control=this.accountCtrl	],
+		]
+	])
+
+	var commandBar = UI.create("layoutGrid", [
+		background="Neutral_10",
+		cols=4,
+		rows=1,
+		colWidth=[ "200px", "200px", "200px", "auto" ],
+		content=[
+		]
+	])
+
+	this.listCtrl.background = "Neutral_Paper"
+	this.listCtrl.style = "list"
+
+	this.billingPageCtrl.cols = 1
+	this.billingPageCtrl.rows = 3
+	this.billingPageCtrl.rowHeight = ["144px", "72px", "auto"]
+	this.billingPageCtrl.content = [
+		[	col=0,	row=0,	control=headerCtrl		],
+		[	col=0,	row=1,	control=commandBar		],
+		[	col=0,	row=2,	control=this.listCtrl	],
+	]
+
+	this.onDataChanged(userData)
+end
+
+function BillingPage.getMenu () do
+
+	var menu = []
+	menu.append([ name="Unlock Key Code",   	command=fn()->this.cmdAddKeyCode() ])
+ 
+	return menu
+end
+
+function BillingPage.onDataChanged (userData) do
+
+	//	Compute the type of account, either Basic, Premium, or Engineer.
+
+	var accounts = Dictionary(userData.keyCodes.map(fn(row)->
+		if row.offeringID == "gridwhale/engineer" || row.offeringID == "gridwhale/premium" ->
+			[ row.offeringID, row ]
+	))
+
+	this.accountCtrl.data = if accounts["gridwhale/engineer"] ->
+		"### Engineer Account" + Char(10) + accounts["gridwhale/engineer"].desc
+	else if accounts["gridwhale/premium"] ->
+		"### Premium Account" + Char(10) + accounts["gridwhale/premium"].desc
+	else if userData.disposable ->
+		"### Guest Account" + Char(10) + "You have access to GridWhale but cannot store data. Sign In to upgrade to a Basic Account for free."
+	else ->
+		"### Basic Account" + Char(10) + "You have access to run Basic Programs."
+	
+	//	Show all the key codes that we own.
+
+	this.listCtrl.data = userData.keyCodes.map(fn(row)->[
+		id=row.id,
+		name=row.name,
+		icon=row.icon,
+		desc= row.id + " • " +
+			row.status + " • " +
+			"Offering ID: " + row.offeringID + " • " +
+			"Expires On: " + String(row.expiresOn, "yyyy-mm-dd")
+	])
+end
+
+function BillingPage.cmdAddKeyCode () do
+	var formCtrl = UI.create("form")
+	formCtrl.content = [
+		[	id="keyCode",	label="Key Code",	type=String	],
+	]
+
+	//	Keep getting a key code until success or the user cancels.
+
+	while true do
+		var result = UI.dialog(formCtrl, [], [ title="Unlock Key Code" ])
+		if !result do
+			return false
+		end
+
+		var keyCode = result.keyCode
+
+		result = User.addKeyCode(keyCode)
+		if result do
+			return true
+		else do
+			UI.dialog("Invalid key code. Please try again.")
+		end
+	end
+end
+
+function BillingPage.listCtrl.onselectionchange () do
+//	UI.setCommands(this.getMenu())
+end

@@ -1,0 +1,69 @@
+class SendGridConnectionClass
+	isa ConnectionDefClass
+[
+	def id:String -> "sendGrid"
+	def icon:String -> "/file/FD67SFVH"
+	def name:String -> "SendGrid Account"
+
+	function cmdCreate () end
+	function cmdEdit (connection:GridConnectionType) end
+]
+
+function SendGridConnectionClass.cmdCreate () do
+	schema CreateRecord [
+		var Name:String
+		var APIKey:String
+		var Domain:String
+	]
+
+	var entry:CreateRecord? = UI.dialog(CreateRecord, null, [
+		title="Add SendGrid Account"
+	])
+	if entry do
+		User.addAccount("SendGrid", "email", [
+			apiKey=entry.APIKey,
+			name=entry.Name,
+			domain=entry.Domain
+		])
+	end
+end
+
+function SendGridConnectionClass.cmdEdit (connection:GridConnectionType) do
+	schema EditRecord [
+		[	id=,		type=,		label=,			format=,		ui=			],
+		-----------------------------------------------------------------------------
+		[	"id",		String,		"ID",			null,			"readOnly"	],
+		[	"name",		String,		"Name",			null,			"editable"	],
+		[	"icon",		String,		"Icon",			null,			"hidden",	],
+		[	"domain",	String,		"Domain",		null,			"editable"	],
+	]
+
+	var curData:EditRecord = [
+		id = connection.id,
+		name = connection.name,
+		icon = connection.icon,
+		domain = connection.domain,
+	]
+
+	var newData:EditRecord? = UI.dialog(EditRecord, curData, [ title=connection.name ])
+	if !newData do
+		return false
+	end
+
+	var update = [=]
+	if newData.name != curData.name do
+		update.name = newData.name
+	end
+
+	if !curData.icon do
+		update.icon = "/file/FD67SFVH"
+	end
+
+	if newData.domain != curData.domain do
+		update.domain = newData.domain
+	end
+
+	if update do
+		User.setConnection(connection.id, update)
+	end
+end

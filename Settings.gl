@@ -1,0 +1,83 @@
+--------------------------------------------------------------------------------
+|	Settings
+|
+|	Version 1:2
+|	© 2023 GridWhale Corporation. All Rights Reserved.
+--------------------------------------------------------------------------------
+
+using Data
+using HTTP
+using UI
+using User
+
+var userDataDS = Data.open("@" + System.username.id)
+var userData = userDataDS.getValue()
+
+function userDataDS.onchange () do
+   RealizeUserData()
+end
+
+| 	TAB MENU -------------------------------------------------------------------
+
+var menuCtrl = UI.create("listbox")
+menuCtrl.border = "wide"
+menuCtrl.background = "Neutral_10"
+menuCtrl.data = Table([
+	[	id=,			title=,						pageObj=					],
+	-----------------------------------------------------------------------------
+	[	"general",		"General",					GeneralPage(userData) 		],
+	[	"language",		"Language & Region",		LanguagePage(userData)		],
+	[	"auth",			"Authentication",			AuthPage(userData)			],
+	[	"processes",	"Processes",				ProcessesPage(userData)		],
+	[	"groups",		"Groups",					GroupsPage(userData)		],
+	[	"connections",	"Connections",				ConnectionsPage(userData)	],
+	[	"billing",		"Purchases & Key Codes",	BillingPage(userData)		],
+	[	"terminals",	"Terminals",				TerminalsPage(userData)		],
+	[	"about",		"About",					AboutPage(userData)			],
+])
+
+menuCtrl.onchange = RealizeMainPage
+
+|	PAGE CONTAINER --------------------------------------------------------------
+
+var containerCtrl = UI.create("layoutGrid")
+containerCtrl.cols = 1
+containerCtrl.rows = 1
+
+|	MAIN LAYOUT -----------------------------------------------------------------
+
+var layoutCtrl = UI.create("layoutGrid")
+layoutCtrl.cols = 2
+layoutCtrl.rows = 1
+layoutCtrl.colSize = ["240px", "auto"]
+
+layoutCtrl.content = [
+   { col=0, row=0, control=menuCtrl },
+   { col=1, row=0, control=containerCtrl },
+]
+
+function RealizeMainPage () do
+
+	var entry = menuCtrl.selectionData
+	if entry && entry.pageObj do
+		containerCtrl.content = [[ col=0, row=0, control=entry.pageObj.getControl() ]]
+		UI.setCommands(entry.pageObj.getMenu())
+	end
+end
+
+function RealizeUserData () do
+	userData = userDataDS.getValue()
+
+	var entry = menuCtrl.selectionData
+	if entry && entry.pageObj do
+		entry.pageObj.onDataChanged(userData)
+	end
+end
+
+|	MAIN ------------------------------------------------------------------------
+
+menuCtrl.selection = "general"
+RealizeMainPage()
+
+UI.show(layoutCtrl)
+UI.run()
